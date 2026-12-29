@@ -7,7 +7,20 @@ function hasErrorStatus(error: any): error is {status: number} {
   return typeof error.status === 'number'
 }
 
-function getErrorMessage(error: unknown) {
+// Octokit gives no message when it can't connect to any of a host's addresses.
+// The reason for each address is in the AggregateError that caused the failure.
+function isBlankConnectionError(
+  error: any
+): error is {request: {url: string}; cause?: any} {
+  return error?.message === '' && !!error.request && !error.response
+}
+
+function getErrorMessage(error: unknown): string {
+  if (isBlankConnectionError(error)) {
+    const reasons = error.cause?.cause?.errors?.map(e => e.message).join(', ')
+    const message = `Failed to connect to ${error.request.url}`
+    return reasons ? `${message}: ${reasons}` : message
+  }
   if (error instanceof Error) return error.message
   return String(error)
 }
