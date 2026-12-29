@@ -150,6 +150,7 @@ Additionally, there is a limitation on the total data size of the `client-payloa
 ### Multiline
 
 A multiline `client-payload` can be set directly in YAML, as in the following example.
+Use `toJSON` to encode interpolated values, without adding quotes around the expressions.
 
 ```yml
       - name: Repository Dispatch
@@ -161,14 +162,14 @@ A multiline `client-payload` can be set directly in YAML, as in the following ex
           client-payload: |-
             {
               "repo": {
-                "name": "${{ github.repository }}",
-                "branch": "${{ needs.build_cfg.outputs.REPO_BRANCH }}",
-                "tag": "${{ needs.build_cfg.outputs.REPO_TAG }}"
+                "name": ${{ toJSON(github.repository) }},
+                "branch": ${{ toJSON(needs.build_cfg.outputs.REPO_BRANCH) }},
+                "tag": ${{ toJSON(needs.build_cfg.outputs.REPO_TAG) }}
               },
               "deployment": {
-                "project": "${{ env.MY_PROJECT }}",
-                "container": "${{ env.MY_CONTAINER }}",
-                "deploy_msg": "${{ env.SLACK_DEPLOY_MSG }}",
+                "project": ${{ toJSON(env.MY_PROJECT) }},
+                "container": ${{ toJSON(env.MY_CONTAINER) }},
+                "deploy_msg": ${{ toJSON(env.SLACK_DEPLOY_MSG) }}
               }
             }
 ```
